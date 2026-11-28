@@ -15,7 +15,7 @@ const sequelize = new Sequelize(
     dialectOptions: {
       options: {
         trustServerCertificate: true,
-        encrypt: false
+        encrypt: true
       }
     },
     logging: false

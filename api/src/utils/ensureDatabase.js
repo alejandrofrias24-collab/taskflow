@@ -15,7 +15,7 @@ const ensureDatabase = async () => {
     dialectOptions: {
       options: {
         trustServerCertificate: true,
-        encrypt: false,
+        encrypt: true,
       },
     },
     logging: false,
