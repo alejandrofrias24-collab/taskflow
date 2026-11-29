@@ -11,22 +11,6 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    environment:
-      ACCEPT_EULA: ${ACCEPT_EULA}
-      MSSQL_PID: ${MSSQL_PID}
-      MSSQL_SA_PASSWORD: ${SQL_PASSWORD}
-    volumes:
-      - sqlserver_data:/var/opt/mssql
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/1433'"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 30s
-    restart: unless-stopped
-
   api:
     build:
       context: ./api
@@ -44,14 +28,12 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
-      sqlserver:
-        condition: service_healthy
     healthcheck:
       test:
         - CMD
         - node
         - -e
-        - "fetch('http://127.0.0.1:3000').then(() => process.exit(0)).catch(() => process.exit(1))"
+        - "fetch('http://127.0.0.1:3000/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
       interval: 10s
       timeout: 5s
       retries: 10
@@ -64,7 +46,7 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL}
     ports:
-      - "8080:80"
+      - "8080:8080"
     depends_on:
       api:
         condition: service_healthy
@@ -72,4 +54,3 @@ services:
 
 volumes:
   mongo_data:
-  sqlserver_data:

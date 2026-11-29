@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 
 const authRoutes =
 require("./routes/authRoutes");
@@ -23,6 +24,17 @@ require(
 app.use(cors());
 
 app.use(express.json());
+
+app.get("/health", (_req, res) => {
+  const mongoConnected = mongoose.connection.readyState === 1;
+
+  return res.status(mongoConnected ? 200 : 503).json({
+    status: mongoConnected ? "ok" : "unavailable",
+    checks: {
+      mongodb: mongoConnected ? "connected" : "disconnected",
+    },
+  });
+});
 
 app.use("/api/auth", authRoutes);
 
