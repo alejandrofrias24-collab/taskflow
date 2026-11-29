@@ -34,6 +34,7 @@ const sequelize = new Sequelize(
       options: {
         encrypt: true,
         trustServerCertificate: false,
+        connectTimeout: 60000,
       },
     },
     logging: false,
