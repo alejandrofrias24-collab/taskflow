@@ -1,10 +1,10 @@
-FROM node:22-alpine AS production-dependencies
+FROM node:22.23.5-alpine3.24 AS production-dependencies
 
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 
-FROM node:22-alpine AS runtime
+FROM node:22.23.5-alpine3.24 AS runtime
 
 ENV NODE_ENV=production
 WORKDIR /app

@@ -1,12 +1,10 @@
 require("dotenv").config();
 
-const ensureDatabase = require("./utils/ensureDatabase");
 const connectMongo = require("./config/mongodb");
 
 const PORT = Number(process.env.PORT || 3000);
 
 async function startServer() {
-  await ensureDatabase();
 
   const sequelize = require("./config/sqlserver");
   require("./models");

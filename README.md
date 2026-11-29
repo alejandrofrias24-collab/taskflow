@@ -4,27 +4,34 @@
 [![CD](https://github.com/alejandrofrias24-collab/taskflow/actions/workflows/cd.yml/badge.svg?branch=main)](https://github.com/alejandrofrias24-collab/taskflow/actions/workflows/cd.yml)
 
 TaskFlow es una aplicación React con API Node.js. Los usuarios se guardan en
-SQL Server; proyectos, tareas y notificaciones se guardan en MongoDB.
+Azure SQL Database; proyectos, tareas y notificaciones se guardan en MongoDB.
 
 ## Requisitos previos
 
 - Docker Desktop con Docker Compose.
+- Una base Azure SQL Database ya creada y accesible desde la máquina donde corre la API.
 - Git, si vas a clonar el repositorio.
 - Node.js 22 y npm, si vas a ejecutar las comprobaciones localmente.
 
+## Configurar Azure SQL Database
+
+1. Crea la base de datos `taskflow` en Azure antes de iniciar la API. La aplicación no crea bases de datos ni se conecta a `master`.
+2. Copia `.env.example` como `.env` en la raíz y define el nombre exacto del servidor (`<servidor>.database.windows.net`), la base, el usuario SQL y su contraseña.
+3. En Azure Portal, abre el servidor SQL, entra en **Networking** y agrega la IP pública desde la que te conectarás. Para Render, permite las IP de salida que correspondan a tu servicio. No habilites el acceso de todos los servicios de Azure como sustituto de una regla específica.
+4. Mantén el `.env` fuera de Git. `.gitignore` ya lo excluye.
+
+La conexión usa TLS y valida el certificado del servidor. El usuario SQL debe tener acceso a la base y permisos para crear las tablas de TaskFlow al inicializar el esquema.
+
 ## Ejecutar con Docker
 
-1. Copia `.env.example` como `.env` en la raíz del proyecto.
-2. En `.env`, define una contraseña válida para SQL Server y un `JWT_SECRET` propio.
-3. Construye e inicia el stack:
+1. Copia `.env.example` como `.env` en la raíz del proyecto y completa sus valores.
+2. Construye e inicia el stack:
 
        docker compose up -d --build
 
-4. Abre http://localhost:8080.
+3. Abre http://localhost:8080.
 
-La API está disponible en http://localhost:3000. MongoDB y SQL Server solo son
-accesibles dentro de la red de Compose. El frontend envía solicitudes a `/api` y
-Nginx las reenvía a la API.
+La API está disponible en http://localhost:3000. MongoDB se ejecuta dentro de Compose; Azure SQL es externo y se conecta con las variables `SQL_*` del `.env`. El frontend envía solicitudes a `/api` y Nginx las reenvía a la API.
 
 ## Pipeline CI/CD
 
@@ -57,22 +64,22 @@ En `frontend/`, también puedes ejecutar `npm run build`.
 - Frontend: http://localhost:8080
 - API: http://localhost:3000
 - MongoDB: `mongo:27017` dentro de la red de Compose.
-- SQL Server: `sqlserver:1433` dentro de la red de Compose.
+- Azure SQL Database: `<servidor>.database.windows.net:1433`, según `SQL_SERVER`.
 
 ## Logs y detener
 
     docker compose logs -f
     docker compose down
 
-`docker compose down` conserva los datos de los volúmenes nombrados.
+`docker compose down` conserva los datos del volumen de MongoDB. Azure SQL es externo a Compose y no se borra al detener los contenedores.
 
-## Borrar los datos persistentes
+## Borrar los datos persistentes de MongoDB
 
-Este comando elimina los datos de MongoDB y SQL Server:
+Este comando elimina los datos locales de MongoDB:
 
     docker compose down -v
 
 ## Servicios de datos
 
-- SQL Server: usuarios y autenticación.
+- Azure SQL Database: usuarios y autenticación.
 - MongoDB: tareas, proyectos y notificaciones.
