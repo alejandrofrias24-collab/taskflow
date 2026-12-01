@@ -3,14 +3,17 @@ import {
   FaProjectDiagram,
   FaTasks,
   FaBell,
-  FaUser
+  FaUser,
+  FaSignOutAlt
 } from "react-icons/fa";
 
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import { usePermissions } from "../../hooks/usePermissions";
 
 export default function Sidebar() {
   const location = useLocation();
+  const { logout } = useAuth();
   const { isAdmin } = usePermissions();
 
   const isActive = (path) =>
@@ -79,6 +82,10 @@ export default function Sidebar() {
  )
 }
 
+        <Link to="/login" onClick={logout}>
+          <FaSignOutAlt />
+          Cerrar sesión
+        </Link>
       </nav>
 
     </aside>
