@@ -105,7 +105,7 @@ export default function Dashboard() {
         <section className="dashboard-welcome">
           <div>
             <span className="dashboard-eyebrow">TU ESPACIO DE TRABAJO</span>
-            <h1>Hola, {firstName} <span aria-hidden="true">👋</span></h1>
+            <h1>Hola talenting, {firstName} <span aria-hidden="true">👋</span></h1>
             <p>Organiza el trabajo y sigue el avance de tus tareas.</p>
           </div>
           <div className="welcome-actions">
